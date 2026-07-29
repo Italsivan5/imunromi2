@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>ImunRomi</title>
+<style>
+  :root {
+    --pink-light: #fce7ef;
+    --pink-main: #f7b6c8;
+    --pink-dark: #d86f93;
+    --beige: #f7efe5;
+    --white: #ffffff;
+    --text: #4a3f45;
+    --green-soft: #b7dfc6;
+    --gold: #f4c95d;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(180deg, var(--pink-light), var(--beige));
+    color: var(--text);
+  }
+
+  #appRoot {
+    position: relative;
+    max-width: 480px;
+    height: 100vh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+  }
+
+  /* Topbar */
+  #topbar {
+    flex-shrink: 0;
+    background: linear-gradient(135deg, var(--pink-dark), var(--pink-main));
+    color: #fff;
+    padding: 12px 16px;
+  }
+  .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .topbar-user { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .username { font-weight: 600; font-size: 15px; }
+  .topbar-stats { display: flex; gap: 8px; font-size: 13px; }
+  .chip { background: rgba(255, 255, 255, 0.28); padding: 4px 9px; border-radius: 12px; white-space: nowrap; }
+  .app-name { font-weight: 700; font-size: 16px; }
+
+  .lang-switch { display: flex; gap: 4px; }
+  .lang-switch button {
+    border: none; background: rgba(255, 255, 255, 0.3); color: #fff;
+    padding: 6px 10px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 12px;
+  }
+  .lang-switch button.active { background: #fff; color: var(--pink-dark); }
+  .lang-switch.large button { padding: 10px 16px; font-size: 14px; }
+
+  /* Main scroll area */
+  #screenContainer { flex: 1; padding: 16px; overflow-y: auto; }
+  .screen-inner { display: flex; flex-direction: column; gap: 16px; padding-bottom: 12px; }
+
+  .card {
+    background: var(--pink-light);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  }
+  .card h2 { margin: 0 0 8px; font-size: 18px; }
+  .card h3 { margin: 0 0 8px; font-size: 15px; }
+  .card p { margin: 0; line-height: 1.5; font-size: 14px; }
+
+  .stats-row { display: flex; gap: 10px; }
+  .stat-card {
+    flex: 1; background: var(--white); border-radius: 14px; padding: 12px;
+    text-align: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  }
+  .stat-value { font-size: 17px; font-weight: 700; }
+  .stat-label { font-size: 11px; color: #8a7b82; margin-top: 4px; }
+
+  .quick-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .quick-actions .secondary-btn { flex: 1 1 45%; }
+
+  .glance-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+
+  .primary-btn {
+    background: linear-gradient(135deg, var(--pink-dark), var(--pink-main));
+    color: #fff; border: none; padding: 14px; border-radius: 16px;
+    font-size: 15px; font-weight: 700; cursor: pointer; width: 100%;
+    box-shadow: 0 4px 10px rgba(216, 111, 147, 0.4);
+  }
+  .primary-btn:disabled { opacity: 0.55; cursor: default; box-shadow: none; }
+
+  .secondary-btn {
+    background: var(--white); color: var(--pink-dark); border: 2px solid var(--pink-main);
+    padding: 10px 14px; border-radius: 14px; font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .secondary-btn:disabled { opacity: 0.5; cursor: default; }
+
+  .danger-btn {
+    background: #fff; color: #c0435f; border: 2px solid #c0435f;
+    padding: 12px; border-radius: 14px; width: 100%; font-weight: 700; cursor: pointer; font-size: 14px;
+  }
+
+  .avatar-circle {
+    border-radius: 50%; overflow: hidden; display: flex; align-items: center;
+    justify-content: center; background: var(--pink-light); flex-shrink: 0;
+  }
+  .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Setup screen */
+  .setup-screen h1 { margin: 0; font-size: 22px; }
+  .tagline { font-size: 14px; color: #8a7b82; margin-top: 4px; }
+  .field-label { font-weight: 600; font-size: 13px; margin-top: 4px; display: block; }
+  .setup-screen input[type=text] {
+    padding: 12px; border-radius: 12px; border: 2px solid var(--pink-main);
+    font-size: 15px; width: 100%; margin-top: 6px; font-family: inherit;
+  }
+  .setup-screen input[type=file] { margin-top: 6px; }
+  .avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 6px; }
+  .avatar-option {
+    font-size: 22px; background: var(--white); border: 2px solid transparent;
+    border-radius: 12px; padding: 8px 0; cursor: pointer;
+  }
+  .avatar-option.selected { border-color: var(--pink-dark); background: var(--pink-light); }
+  .preview-photo img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; margin-top: 8px; }
+  .start-btn { margin-top: 6px; }
+
+  /* Workout */
+  .exercise-list { padding-inline-start: 20px; margin: 0; font-size: 14px; line-height: 1.6; }
+  .safety-note { font-size: 12px; color: #8a7b82; margin-top: 8px; }
+  .timer-display { font-size: 32px; font-weight: 700; text-align: center; margin: 8px 0; }
+  .timer-controls { display: flex; gap: 10px; }
+  .timer-controls .secondary-btn { flex: 1; }
+
+  /* Nutrition */
+  .meal-list { display: flex; flex-direction: column; gap: 10px; }
+  .meal-card {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--pink-light); padding: 12px 14px; border-radius: 14px; font-size: 14px; font-weight: 600;
+  }
+  .meal-card.done { background: var(--green-soft); }
+
+  /* Water */
+  .water-card { text-align: center; }
+  .water-count { font-size: 20px; font-weight: 700; margin: 6px 0; }
+  .progress-bar { background: var(--white); border-radius: 10px; height: 16px; overflow: hidden; margin: 10px 0; }
+  .progress-fill { background: linear-gradient(90deg, var(--pink-main), var(--pink-dark)); height: 100%; transition: width 0.4s ease; }
+  .goal-msg { color: #2f7a4f; font-weight: 600; margin-top: 6px; }
+
+  /* Tasks */
+  .task-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .task-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--pink-light); padding: 12px 14px; border-radius: 14px; font-size: 14px;
+  }
+  .task-item.done { background: var(--green-soft); }
+
+  /* Missions */
+  .mission-add-row { display: flex; gap: 8px; margin-top: 6px; }
+  .mission-add-row input[type=text] {
+    flex: 1; padding: 10px; border-radius: 12px; border: 2px solid var(--pink-main); font-size: 14px; font-family: inherit;
+  }
+  .mission-list { margin-top: 12px; }
+  .mission-item { gap: 8px; }
+  .mission-item.editing input[type=text] {
+    flex: 1; padding: 8px; border-radius: 10px; border: 2px solid var(--pink-main); font-size: 13px; font-family: inherit;
+  }
+  .mission-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .icon-btn {
+    background: var(--white); border: 2px solid var(--pink-main); border-radius: 10px;
+    padding: 6px 8px; cursor: pointer; font-size: 13px; line-height: 1;
+  }
+
+  /* Achievements */
+  .achievements-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .achievement-card { background: var(--pink-light); border-radius: 16px; padding: 14px; text-align: center; }
+  .achievement-card.unlocked { background: var(--gold); color: #5a4a1c; }
+  .achievement-icon { font-size: 26px; }
+  .achievement-name { font-weight: 700; margin-top: 6px; font-size: 13px; }
+  .achievement-desc { font-size: 11px; margin-top: 4px; line-height: 1.4; }
+
+  /* Profile */
+  .profile-card { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .profile-card .avatar-circle { margin: 0 auto; }
+
+  /* Bottom nav */
+  #bottomNav { flex-shrink: 0; display: flex; background: var(--white); border-top: 1px solid var(--pink-light); }
+  .nav-btn {
+    flex: 1; background: none; border: none; padding: 8px 4px; display: flex;
+    flex-direction: column; align-items: center; gap: 2px; cursor: pointer; color: #8a7b82;
+  }
+  .nav-btn.active { color: var(--pink-dark); font-weight: 700; }
+  .nav-icon { font-size: 19px; }
+  .nav-label { font-size: 10px; }
+
+  /* Popups */
+  #pointPopup {
+    position: absolute; top: 70px; left: 50%; transform: translate(-50%, -20px);
+    background: var(--gold); color: #5a4a1c; padding: 10px 18px; border-radius: 16px;
+    font-weight: 700; opacity: 0; pointer-events: none; z-index: 50; font-size: 14px; white-space: nowrap;
+  }
+  #pointPopup.show { animation: pop 0.4s ease forwards, fadeOut 0.4s ease 1.4s forwards; opacity: 1; }
+
+  #toast {
+    position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+    background: var(--text); color: #fff; padding: 10px 16px; border-radius: 12px;
+    font-size: 13px; opacity: 0; pointer-events: none; z-index: 50; max-width: 85%; text-align: center;
+  }
+  #toast.show { opacity: 1; animation: fadeOut 0.4s ease 2.2s forwards; }
+
+  @keyframes pop {
+    0% { transform: translate(-50%, -20px) scale(0.8); opacity: 0; }
+    50% { transform: translate(-50%, -20px) scale(1.1); opacity: 1; }
+    100% { transform: translate(-50%, -20px) scale(1); opacity: 1; }
+  }
+  @keyframes fadeOut { to { opacity: 0; } }
+</style>
+</head>
+<body>
+  <div id="appRoot">
+    <div id="topbar"></div>
+    <main id="screenContainer"></main>
+    <nav id="bottomNav"></nav>
+    <div id="pointPopup"></div>
+    <div id="toast"></div>
+  </div>
+
+<script>
+  const STORAGE_KEY = 'imunromiData';
+
+  const defaultData = {
+    profileCreated: false,
+    username: '',
+    avatar: '',
+    profileImage: '',
+    language: 'en',
+    points: 0,
+    streak: 0,
+    lastActiveDate: '',
+    lastSuccessfulDate: '',
+    completedToday: {
+      workout: false,
+      breakfast: false,
+      lunch: false,
+      snack: false,
+      dinner: false,
+      waterCups: 0,
+      sleep: false,
+      selfCare: false
+    },
+    awardedToday: {
+      workout: false,
+      breakfast: false,
+      lunch: false,
+      snack: false,
+      dinner: false,
+      allMeals: false,
+      waterGoal: false,
+      sleep: false,
+      selfCare: false,
+      allTasks: false
+    },
+    achievements: {
+      newStarter: false,
+      sevenDayStreak: false,
+      hundredPoints: false,
+      thirtyDaysConsistency: false
+    },
+    customTasks: []
+  };
+
+  const translations = {
+    en: {
+      appName: 'ImunRomi',
+      setupTagline: 'Your gentle companion for healthy habits.',
+      usernameLabel: 'Your name',
+      usernamePlaceholder: 'Choose your username',
+      chooseAvatar: 'Choose an avatar',
+      orUploadPhoto: 'Or upload a photo',
+      chooseLanguage: 'Choose your language',
+      startJourney: 'Start My Journey',
+      usernameRequired: 'Please choose a username to continue.',
+      invalidImageMsg: 'Please choose a valid image file.',
+      home: 'Home',
+      workout: 'Workout',
+      meals: 'Meals',
+      water: 'Water',
+      tasks: 'Tasks',
+      awards: 'Awards',
+      streak: 'Streak',
+      points: 'Points',
+      pointsShort: 'points',
+      achievements: 'Achievements',
+      greetingPrefix: 'Hi,',
+      progressMessage: 'Small steps count. Choose one healthy action today.',
+      todayAtGlance: "Today's Progress",
+      mealsTracked: 'meals tracked',
+      cups: 'cups',
+      todaysWorkout: "Today's Workout",
+      safetyNote: 'Focus on control, not speed. Stop if something hurts. Choose comfortable movement.',
+      timer: 'Workout Timer',
+      start: 'Start',
+      pause: 'Pause',
+      reset: 'Reset',
+      completeWorkout: 'Complete workout',
+      workoutDoneLabel: 'Workout completed',
+      alreadyDoneMsg: "You've already completed this today. Great consistency! \uD83D\uDC95",
+      nutritionTitle: 'Nutrition',
+      nutritionMessage: 'Aim for balance: something nourishing, colorful, and satisfying. No need to be perfect \u2014 consistency matters.',
+      breakfast: 'Breakfast',
+      lunch: 'Lunch',
+      snack: 'Healthy snack',
+      dinner: 'Dinner',
+      allMeals: 'all meals',
+      markDone: 'Mark done',
+      doneLabel: 'Done',
+      waterTitle: 'Water Today',
+      addCup: 'Add cup',
+      waterGoal: 'water goal',
+      waterGoalMsg: "You reached today's water goal!",
+      tasksTitle: 'Daily Tasks',
+      taskWorkout: 'Complete workout',
+      taskWater: 'Drink enough water',
+      taskMeals: 'Eat balanced meals',
+      taskSleep: 'Sleep well',
+      taskSelfCare: 'Personal self-care time',
+      allTasks: 'all tasks',
+      achievementsTitle: 'Achievements',
+      newStarterTitle: 'New Starter',
+      newStarterLocked: 'Complete your first action to unlock.',
+      newStarterUnlocked: 'Unlocked! You completed your first healthy habit.',
+      sevenDayStreakTitle: '7 Day Streak',
+      sevenDayStreakLocked: 'Reach a 7 day streak to unlock.',
+      sevenDayStreakUnlocked: 'Unlocked! A full week of showing up for yourself.',
+      hundredPointsTitle: '100 Points',
+      hundredPointsLocked: 'Earn 100 points to unlock.',
+      hundredPointsUnlocked: 'Unlocked! 100 points of healthy choices.',
+      thirtyDaysConsistencyTitle: '30 Days Consistency',
+      thirtyDaysConsistencyLocked: 'Reach a 30 day streak to unlock.',
+      thirtyDaysConsistencyUnlocked: 'Unlocked! 30 days of consistency \u2014 amazing!',
+      languageLabel: 'Language',
+      resetProfile: 'Reset Profile',
+      resetConfirmMsg: 'This will erase all your progress and start over. Are you sure?',
+      myMissions: 'My Missions',
+      addMission: 'Add',
+      missionPlaceholder: 'Add your own mission...',
+      editMission: 'Edit',
+      deleteMission: 'Delete',
+      missionRequired: 'Please enter a mission name.',
+      deleteMissionConfirm: 'Delete this mission?',
+      mission: 'mission',
+      saveMission: 'Save',
+      cancelEdit: 'Cancel'
+    },
+    he: {
+      appName: 'ImunRomi',
+      setupTagline: '\u05D4\u05DE\u05DC\u05D5\u05D5\u05D4 \u05D4\u05E2\u05D3\u05D9\u05E0\u05D4 \u05E9\u05DC\u05DA \u05DC\u05D4\u05E8\u05D2\u05DC\u05D9\u05DD \u05D1\u05E8\u05D9\u05D0\u05D9\u05DD.',
+      usernameLabel: '\u05D4\u05E9\u05DD \u05E9\u05DC\u05DA',
+      usernamePlaceholder: '\u05D1\u05D7\u05E8\u05D9 \u05E9\u05DD \u05DE\u05E9\u05EA\u05DE\u05E9',
+      chooseAvatar: '\u05D1\u05D7\u05E8\u05D9 \u05D0\u05D5\u05D5\u05D0\u05D8\u05D0\u05E8',
+      orUploadPhoto: '\u05D0\u05D5 \u05D4\u05E2\u05DC\u05D9 \u05EA\u05DE\u05D5\u05E0\u05D4',
+      chooseLanguage: '\u05D1\u05D7\u05E8\u05D9 \u05E9\u05E4\u05D4',
+      startJourney: '\u05DC\u05D4\u05EA\u05D7\u05D9\u05DC \u05D0\u05EA \u05D4\u05D3\u05E8\u05DA \u05E9\u05DC\u05D9',
+      usernameRequired: '\u05D9\u05E9 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05E9\u05DD \u05DE\u05E9\u05EA\u05DE\u05E9 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05DE\u05E9\u05D9\u05DA.',
+      invalidImageMsg: '\u05D9\u05E9 \u05DC\u05D1\u05D7\u05D5\u05E8 \u05E7\u05D5\u05D1\u05E5 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05EA\u05E7\u05D9\u05DF.',
+      home: '\u05D1\u05D9\u05EA',
+      workout: '\u05D0\u05D9\u05DE\u05D5\u05DF',
+      meals: '\u05D0\u05E8\u05D5\u05D7\u05D5\u05EA',
+      water: '\u05DE\u05D9\u05DD',
+      tasks: '\u05DE\u05E9\u05D9\u05DE\u05D5\u05EA',
+      awards: '\u05D4\u05D9\u05E9\u05D2\u05D9\u05DD',
+      streak: '\u05E8\u05E6\u05E3',
+      points: '\u05E0\u05E7\u05D5\u05D3\u05D5\u05EA',
+      pointsShort: '\u05E0\u05E7\u05D5\u05D3\u05D5\u05EA',
+      achievements: '\u05D4\u05D9\u05E9\u05D2\u05D9\u05DD',
+      greetingPrefix: '\u05D4\u05D9\u05D9,',
+      progressMessage: '\u05D2\u05DD \u05E6\u05E2\u05D3\u05D9\u05DD \u05E7\u05D8\u05E0\u05D9\u05DD \u05E0\u05D7\u05E9\u05D1\u05D9\u05DD. \u05D1\u05D7\u05E8\u05D9 \u05E4\u05E2\u05D5\u05DC\u05D4 \u05D1\u05E8\u05D9\u05D0\u05D4 \u05D0\u05D7\u05EA \u05DC\u05D4\u05D9\u05D5\u05DD.',
+      todayAtGlance: '\u05D4\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA \u05E9\u05DC\u05D9 \u05D4\u05D9\u05D5\u05DD',
+      mealsTracked: '\u05D0\u05E8\u05D5\u05D7\u05D5\u05EA \u05E0\u05E1\u05DE\u05E0\u05D5',
+      cups: '\u05DB\u05D5\u05E1\u05D5\u05EA',
+      todaysWorkout: '\u05D4\u05D0\u05D9\u05DE\u05D5\u05DF \u05E9\u05DC \u05D4\u05D9\u05D5\u05DD',
+      safetyNote: '\u05DC\u05D4\u05EA\u05DE\u05E7\u05D3 \u05D1\u05E9\u05DC\u05D9\u05D8\u05D4 \u05D5\u05DC\u05D0 \u05D1\u05DE\u05D4\u05D9\u05E8\u05D5\u05EA. \u05DC\u05E2\u05E6\u05D5\u05E8 \u05D0\u05DD \u05DE\u05E9\u05D4\u05D5 \u05DB\u05D5\u05D0\u05D1. \u05DC\u05D1\u05D7\u05D5\u05E8 \u05EA\u05E0\u05D5\u05E2\u05D4 \u05E9\u05E0\u05D5\u05D7\u05D4 \u05DC\u05D2\u05D5\u05E3.',
+      timer: '\u05D8\u05D9\u05D9\u05DE\u05E8 \u05D0\u05D9\u05DE\u05D5\u05DF',
+      start: '\u05D4\u05EA\u05D7\u05DC\u05D4',
+      pause: '\u05D4\u05E4\u05E1\u05E7\u05D4',
+      reset: '\u05D0\u05D9\u05E4\u05D5\u05E1',
+      completeWorkout: '\u05E1\u05D9\u05D9\u05DE\u05EA\u05D9 \u05D0\u05D9\u05DE\u05D5\u05DF',
+      workoutDoneLabel: '\u05D4\u05D0\u05D9\u05DE\u05D5\u05DF \u05D4\u05D5\u05E9\u05DC\u05DD',
+      alreadyDoneMsg: '\u05DB\u05D1\u05E8 \u05D4\u05E9\u05DC\u05DE\u05EA \u05D0\u05EA \u05D6\u05D4 \u05D4\u05D9\u05D5\u05DD. \u05D0\u05D9\u05D6\u05D5 \u05D4\u05EA\u05DE\u05D3\u05D4 \u05D9\u05E4\u05D4! \u05F0',
+      nutritionTitle: '\u05EA\u05D6\u05D5\u05E0\u05D4',
+      nutritionMessage: '\u05DB\u05D5\u05D5\u05E0\u05D9 \u05DC\u05D0\u05D9\u05D6\u05D5\u05DF: \u05DE\u05E9\u05D4\u05D5 \u05DE\u05D6\u05D9\u05DF, \u05E6\u05D1\u05E2\u05D5\u05E0\u05D9 \u05D5\u05DE\u05E9\u05D1\u05D9\u05E2. \u05DC\u05D0 \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA \u05DE\u05D5\u05E9\u05DC\u05DD \u2014 \u05D4\u05EA\u05DE\u05D3\u05D4 \u05D4\u05D9\u05D0 \u05DE\u05D4 \u05E9\u05D7\u05E9\u05D5\u05D1.',
+      breakfast: '\u05D0\u05E8\u05D5\u05D7\u05EA \u05D1\u05D5\u05E7\u05E8',
+      lunch: '\u05D0\u05E8\u05D5\u05D7\u05EA \u05E6\u05D4\u05E8\u05D9\u05D9\u05DD',
+      snack: '\u05E0\u05E9\u05E0\u05D5\u05E9 \u05D1\u05E8\u05D9\u05D0',
+      dinner: '\u05D0\u05E8\u05D5\u05D7\u05EA \u05E2\u05E8\u05D1',
+      allMeals: '\u05DB\u05DC \u05D4\u05D0\u05E8\u05D5\u05D7\u05D5\u05EA',
+      markDone: '\u05E1\u05DE\u05E0\u05D9 \u05DB\u05D4\u05D5\u05E9\u05DC\u05DD',
+      doneLabel: '\u05D4\u05D5\u05E9\u05DC\u05DD',
+      waterTitle: '\u05DE\u05D9\u05DD \u05D4\u05D9\u05D5\u05DD',
+      addCup: '\u05D4\u05D5\u05E1\u05E4\u05EA \u05DB\u05D5\u05E1',
+      waterGoal: '\u05D9\u05E2\u05D3 \u05DE\u05D9\u05DD',
+      waterGoalMsg: '\u05D4\u05D2\u05E2\u05EA \u05DC\u05D9\u05E2\u05D3 \u05D4\u05DE\u05D9\u05DD \u05E9\u05DC \u05D4\u05D9\u05D5\u05DD!',
+      tasksTitle: '\u05DE\u05E9\u05D9\u05DE\u05D5\u05EA \u05D9\u05D5\u05DE\u05D9\u05D5\u05EA',
+      taskWorkout: '\u05DC\u05D4\u05E9\u05DC\u05D9\u05DD \u05D0\u05D9\u05DE\u05D5\u05DF',
+      taskWater: '\u05DC\u05E9\u05EA\u05D5\u05EA \u05DE\u05E1\u05E4\u05D9\u05E7 \u05DE\u05D9\u05DD',
+      taskMeals: '\u05DC\u05D0\u05DB\u05D5\u05DC \u05D0\u05E8\u05D5\u05D7\u05D5\u05EA \u05DE\u05D0\u05D5\u05D6\u05E0\u05D5\u05EA',
+      taskSleep: '\u05E9\u05D9\u05E0\u05D4 \u05D8\u05D5\u05D1\u05D4',
+      taskSelfCare: '\u05D6\u05DE\u05DF \u05D0\u05D9\u05E9\u05D9 \u05DC\u05E2\u05E6\u05DE\u05D9',
+      allTasks: '\u05DB\u05DC \u05D4\u05DE\u05E9\u05D9\u05DE\u05D5\u05EA',
+      achievementsTitle: '\u05D4\u05D9\u05E9\u05D2\u05D9\u05DD',
+      newStarterTitle: '\u05D4\u05EA\u05D7\u05DC\u05D4 \u05D7\u05D3\u05E9\u05D4',
+      newStarterLocked: '\u05D4\u05E9\u05DC\u05D9\u05DE\u05D9 \u05E4\u05E2\u05D5\u05DC\u05D4 \u05E8\u05D0\u05E9\u05D5\u05E0\u05D4 \u05DB\u05D3\u05D9 \u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05EA \u05D4\u05D4\u05D9\u05E9\u05D2.',
+      newStarterUnlocked: '\u05E0\u05E4\u05EA\u05D7! \u05D4\u05E9\u05DC\u05DE\u05EA \u05D0\u05EA \u05D4\u05D4\u05E8\u05D2\u05DC \u05D4\u05D1\u05E8\u05D9\u05D0 \u05D4\u05E8\u05D0\u05E9\u05D5\u05DF \u05E9\u05DC\u05DA.',
+      sevenDayStreakTitle: '\u05E8\u05E6\u05E3 \u05E9\u05DC 7 \u05D9\u05DE\u05D9\u05DD',
+      sevenDayStreakLocked: '\u05D4\u05D2\u05D9\u05E2\u05D9 \u05DC\u05E8\u05E6\u05E3 \u05E9\u05DC 7 \u05D9\u05DE\u05D9\u05DD \u05DB\u05D3\u05D9 \u05DC\u05E4\u05EA\u05D5\u05D7.',
+      sevenDayStreakUnlocked: '\u05E0\u05E4\u05EA\u05D7! \u05E9\u05D1\u05D5\u05E2 \u05E9\u05DC\u05DD \u05E9\u05DC \u05D1\u05D7\u05D9\u05E8\u05D4 \u05D1\u05E2\u05E6\u05DE\u05DA.',
+      hundredPointsTitle: '100 \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA',
+      hundredPointsLocked: '\u05E6\u05D1\u05E8\u05D9 100 \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05E4\u05EA\u05D5\u05D7.',
+      hundredPointsUnlocked: '\u05E0\u05E4\u05EA\u05D7! 100 \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA \u05E9\u05DC \u05D1\u05D7\u05D9\u05E8\u05D5\u05EA \u05D1\u05E8\u05D9\u05D0\u05D5\u05EA.',
+      thirtyDaysConsistencyTitle: '30 \u05D9\u05DE\u05D9 \u05D4\u05EA\u05DE\u05D3\u05D4',
+      thirtyDaysConsistencyLocked: '\u05D4\u05D2\u05D9\u05E2\u05D9 \u05DC\u05E8\u05E6\u05E3 \u05E9\u05DC 30 \u05D9\u05DE\u05D9\u05DD \u05DB\u05D3\u05D9 \u05DC\u05E4\u05EA\u05D5\u05D7.',
+      thirtyDaysConsistencyUnlocked: '\u05E0\u05E4\u05EA\u05D7! 30 \u05D9\u05DE\u05D9\u05DD \u05E9\u05DC \u05D4\u05EA\u05DE\u05D3\u05D4 \u2014 \u05DE\u05D3\u05D4\u05D9\u05DD!',
+      languageLabel: '\u05E9\u05E4\u05D4',
+      resetProfile: '\u05D0\u05D9\u05E4\u05D5\u05E1 \u05E4\u05E8\u05D5\u05E4\u05D9\u05DC',
+      resetConfirmMsg: '\u05E4\u05E2\u05D5\u05DC\u05D4 \u05D6\u05D5 \u05EA\u05DE\u05D7\u05E7 \u05D0\u05EA \u05DB\u05DC \u05D4\u05D4\u05EA\u05E7\u05D3\u05DE\u05D5\u05EA \u05E9\u05DC\u05DA \u05D5\u05EA\u05EA\u05D7\u05D9\u05DC\u05D9 \u05DE\u05D7\u05D3\u05E9. \u05D0\u05EA \u05D1\u05D8\u05D5\u05D7\u05D4?',
+      myMissions: 'המשימות שלי',
+      addMission: 'הוספה',
+      missionPlaceholder: 'הוסיפי משימה משלך...',
+      editMission: 'עריכה',
+      deleteMission: 'מחיקה',
+      missionRequired: 'יש להזין שם למשימה.',
+      deleteMissionConfirm: 'למחוק את המשימה הזאת?',
+      mission: 'משימה',
+      saveMission: 'שמירה',
+      cancelEdit: 'ביטול'
+    }
+  };
+
+  const avatarOptions = ['\uD83C\uDF38', '\uD83C\uDF37', '\uD83C\uDF3A', '\uD83E\uDD8B', '\u2B50', '\uD83C\uDF1F', '\uD83D\uDC31', '\uD83D\uDC30', '\uD83C\uDF40', '\uD83C\uDF08'];
+
+  const workoutPlan = {
+    en: [
+      { name: 'Warm-up march', detail: '2 minutes' },
+      { name: 'Squats', detail: '3 sets of 10' },
+      { name: 'Wall push-ups', detail: '3 sets of 8' },
+      { name: 'Glute bridges', detail: '3 sets of 12' },
+      { name: 'Stretching', detail: '3 minutes' }
+    ],
+    he: [
+      { name: '\u05D7\u05D9\u05DE\u05D5\u05DD \u05D1\u05DE\u05E7\u05D5\u05DD', detail: '2 \u05D3\u05E7\u05D5\u05EA' },
+      { name: '\u05E1\u05E7\u05D5\u05D5\u05D0\u05D8\u05D9\u05DD', detail: '3 \u05E1\u05D8\u05D9\u05DD \u05E9\u05DC 10' },
+      { name: '\u05E9\u05DB\u05D9\u05D1\u05D5\u05EA \u05E1\u05DE\u05D9\u05DB\u05D4 \u05E2\u05DC \u05E7\u05D9\u05E8', detail: '3 \u05E1\u05D8\u05D9\u05DD \u05E9\u05DC 8' },
+      { name: '\u05D2\u05E9\u05E8 \u05D9\u05E9\u05D1\u05DF', detail: '3 \u05E1\u05D8\u05D9\u05DD \u05E9\u05DC 12' },
+      { name: '\u05DE\u05EA\u05D9\u05D7\u05D5\u05EA', detail: '3 \u05D3\u05E7\u05D5\u05EA' }
+    ]
+  };
+
+  let data = null;
+  let currentScreen = 'home';
+  let timerInterval = null;
+  let timerSeconds = 0;
+  let timerRunning = false;
+  let setupUsername = '';
+  let setupAvatar = '';
+  let setupProfileImage = '';
+  let newMissionText = '';
+  let editingMissionId = null;
+  let editingMissionText = '';
+
+  function getTodayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function isConsecutiveDay(prevStr, nextStr) {
+    const prev = new Date(prevStr + 'T00:00:00');
+    const next = new Date(nextStr + 'T00:00:00');
+    const diffDays = Math.round((next - prev) / 86400000);
+    return diffDays === 1;
+  }
+
+  function loadApp() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    data = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultData));
+    if (!Array.isArray(data.customTasks)) {
+      data.customTasks = [];
+    }
+    checkDailyReset();
+    document.documentElement.lang = data.language;
+    document.documentElement.dir = data.language === 'he' ? 'rtl' : 'ltr';
+    currentScreen = data.profileCreated ? 'home' : 'setup';
+    setupUsername = data.username || '';
+    renderApp();
+  }
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function t(key) {
+    const lang = translations[data.language] ? data.language : 'en';
+    return translations[lang][key] || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    data.language = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+    saveData();
+    renderApp();
+  }
+
+  function showScreen(name) {
+    currentScreen = name;
+    renderApp();
+  }
+
+  function checkDailyReset() {
+    const today = getTodayStr();
+    if (!data.lastActiveDate) {
+      data.lastActiveDate = today;
+      saveData();
+      return;
+    }
+    if (data.lastActiveDate === today) return;
+
+    const c = data.completedToday;
+    const mealsDone = c.breakfast && c.lunch && c.snack && c.dinner;
+    const waterDone = c.waterCups >= 8;
+    const tasksDoneCount = [c.workout, waterDone, mealsDone, c.sleep, c.selfCare].filter(Boolean).length;
+    const successful = c.workout || waterDone || tasksDoneCount >= 3;
+
+    if (successful) {
+      if (data.lastSuccessfulDate && isConsecutiveDay(data.lastSuccessfulDate, data.lastActiveDate)) {
+        data.streak += 1;
+      } else {
+        data.streak = 1;
+      }
+      data.lastSuccessfulDate = data.lastActiveDate;
+    }
+
+    data.completedToday = { ...defaultData.completedToday };
+    data.awardedToday = { ...defaultData.awardedToday };
+    data.customTasks = (data.customTasks || []).map(m => ({ ...m, completed: false }));
+    data.lastActiveDate = today;
+    saveData();
+    checkAchievements();
+  }
+
+  function selectAvatar(emoji) {
+    setupAvatar = emoji;
+    setupProfileImage = '';
+    renderApp();
+  }
+
+  function handlePhotoUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert(t('invalidImageMsg'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      setupProfileImage = e.target.result;
+      setupAvatar = '';
+      renderApp();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function createProfile() {
+    const username = setupUsername.trim();
+    if (!username) {
+      alert(t('usernameRequired'));
+      return;
+    }
+    if (!setupAvatar && !setupProfileImage) {
+      setupAvatar = avatarOptions[0];
+    }
+    data.username = username;
+    data.avatar = setupAvatar;
+    data.profileImage = setupProfileImage;
+    data.profileCreated = true;
+    data.lastActiveDate = getTodayStr();
+    saveData();
+    checkAchievements();
+    showScreen('home');
+  }
+
+  function resetProfile() {
+    if (confirm(t('resetConfirmMsg'))) {
+      localStorage.removeItem(STORAGE_KEY);
+      data = JSON.parse(JSON.stringify(defaultData));
+      setupUsername = '';
+      setupAvatar = '';
+      setupProfileImage = '';
+      document.documentElement.lang = 'en';
+      document.documentElement.dir = 'ltr';
+      currentScreen = 'setup';
+      renderApp();
+    }
+  }
+
+  function addPoints(amount, reasonKey) {
+    data.points += amount;
+    saveData();
+    showPointAnimation(amount, reasonKey);
+  }
+
+  function showPointAnimation(amount, reasonKey) {
+    const popup = document.getElementById('pointPopup');
+    popup.textContent = `+${amount} ${t(reasonKey)} \uD83C\uDF1F`;
+    popup.classList.remove('show');
+    void popup.offsetWidth;
+    popup.classList.add('show');
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.remove('show');
+    void toast.offsetWidth;
+    toast.classList.add('show');
+  }
+
+  function completeWorkout() {
+    if (data.completedToday.workout) {
+      showToast(t('alreadyDoneMsg'));
+      return;
+    }
+    data.completedToday.workout = true;
+    data.awardedToday.workout = true;
+    addPoints(20, 'workout');
+    checkAllTasksBonus();
+    checkAchievements();
+    saveData();
+    renderApp();
+  }
+
+  function completeMeal(name) {
+    if (data.completedToday[name]) {
+      showToast(t('alreadyDoneMsg'));
+      return;
+    }
+    data.completedToday[name] = true;
+    data.awardedToday[name] = true;
+    addPoints(5, name);
+    const c = data.completedToday;
+    if (c.breakfast && c.lunch && c.snack && c.dinner && !data.awardedToday.allMeals) {
+      data.awardedToday.allMeals = true;
+      addPoints(10, 'allMeals');
+    }
+    checkAllTasksBonus();
+    checkAchievements();
+    saveData();
+    renderApp();
+  }
+
+  function addWaterCup() {
+    data.completedToday.waterCups += 1;
+    addPoints(2, 'water');
+    if (data.completedToday.waterCups >= 8 && !data.awardedToday.waterGoal) {
+      data.awardedToday.waterGoal = true;
+      addPoints(10, 'waterGoal');
+    }
+    checkAllTasksBonus();
+    checkAchievements();
+    saveData();
+    renderApp();
+  }
+
+  function completeTask(id) {
+    if (data.completedToday[id]) {
+      showToast(t('alreadyDoneMsg'));
+      return;
+    }
+    data.completedToday[id] = true;
+    data.awardedToday[id] = true;
+    addPoints(5, id === 'sleep' ? 'taskSleep' : 'taskSelfCare');
+    checkAllTasksBonus();
+    checkAchievements();
+    saveData();
+    renderApp();
+  }
+
+  function checkAllTasksBonus() {
+    const c = data.completedToday;
+    const mealsDone = c.breakfast && c.lunch && c.snack && c.dinner;
+    const waterDone = c.waterCups >= 8;
+    const allDone = c.workout && waterDone && mealsDone && c.sleep && c.selfCare;
+    if (allDone && !data.awardedToday.allTasks) {
+      data.awardedToday.allTasks = true;
+      addPoints(15, 'allTasks');
+    }
+  }
+
+  function addCustomTask() {
+    const text = newMissionText.trim();
+    if (!text) {
+      alert(t('missionRequired'));
+      return;
+    }
+    data.customTasks.push({ id: 'm' + Date.now(), text: text, completed: false });
+    newMissionText = '';
+    saveData();
+    renderApp();
+  }
+
+  function startEditMission(id) {
+    const mission = data.customTasks.find(m => m.id === id);
+    if (!mission) return;
+    editingMissionId = id;
+    editingMissionText = mission.text;
+    renderApp();
+  }
+
+  function saveEditMission(id) {
+    const text = editingMissionText.trim();
+    if (!text) {
+      alert(t('missionRequired'));
+      return;
+    }
+    const mission = data.customTasks.find(m => m.id === id);
+    if (mission) mission.text = text;
+    editingMissionId = null;
+    editingMissionText = '';
+    saveData();
+    renderApp();
+  }
+
+  function cancelEditMission() {
+    editingMissionId = null;
+    editingMissionText = '';
+    renderApp();
+  }
+
+  function deleteCustomTask(id) {
+    if (!confirm(t('deleteMissionConfirm'))) return;
+    data.customTasks = data.customTasks.filter(m => m.id !== id);
+    if (editingMissionId === id) {
+      editingMissionId = null;
+      editingMissionText = '';
+    }
+    saveData();
+    renderApp();
+  }
+
+  function completeCustomTask(id) {
+    const mission = data.customTasks.find(m => m.id === id);
+    if (!mission) return;
+    if (mission.completed) {
+      showToast(t('alreadyDoneMsg'));
+      return;
+    }
+    mission.completed = true;
+    addPoints(5, 'mission');
+    checkAchievements();
+    saveData();
+    renderApp();
+  }
+
+  function checkAchievements() {
+    const newlyUnlocked = [];
+    if (!data.achievements.newStarter && data.points > 0) {
+      data.achievements.newStarter = true;
+      newlyUnlocked.push('newStarter');
+    }
+    if (!data.achievements.sevenDayStreak && data.streak >= 7) {
+      data.achievements.sevenDayStreak = true;
+      newlyUnlocked.push('sevenDayStreak');
+    }
+    if (!data.achievements.hundredPoints && data.points >= 100) {
+      data.achievements.hundredPoints = true;
+      newlyUnlocked.push('hundredPoints');
+    }
+    if (!data.achievements.thirtyDaysConsistency && data.streak >= 30) {
+      data.achievements.thirtyDaysConsistency = true;
+      newlyUnlocked.push('thirtyDaysConsistency');
+    }
+    if (newlyUnlocked.length) {
+      saveData();
+      showToast('\uD83C\uDFC6 ' + t(newlyUnlocked[0] + 'Title') + ' \u2014 ' + t(newlyUnlocked[0] + 'Unlocked'));
+    }
+  }
+
+  function toggleTimer() {
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRunning = false;
+    } else {
+      timerRunning = true;
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        const disp = document.getElementById('timerDisplay');
+        if (disp) disp.textContent = formatTime(timerSeconds);
+      }, 1000);
+    }
+    renderApp();
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerRunning = false;
+    timerSeconds = 0;
+    renderApp();
+  }
+
+  function formatTime(totalSeconds) {
+    const m = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+    const s = String(totalSeconds % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function unlockedAchievementsCount() {
+    return Object.values(data.achievements).filter(Boolean).length;
+  }
+
+  function renderAvatarHtml(avatar, profileImage, size) {
+    if (profileImage) {
+      return `<div class="avatar-circle" style="width:${size}px;height:${size}px;"><img src="${profileImage}" alt="avatar"/></div>`;
+    }
+    return `<div class="avatar-circle" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.55)}px;">${avatar || '\uD83C\uDF38'}</div>`;
+  }
+
+  function renderApp() {
+    renderTopbar();
+    renderBottomNav();
+    const container = document.getElementById('screenContainer');
+    switch (currentScreen) {
+      case 'setup': container.innerHTML = renderSetupScreen(); break;
+      case 'workout': container.innerHTML = renderWorkoutScreen(); break;
+      case 'nutrition': container.innerHTML = renderNutritionScreen(); break;
+      case 'water': container.innerHTML = renderWaterScreen(); break;
+      case 'tasks': container.innerHTML = renderTasksScreen(); break;
+      case 'achievements': container.innerHTML = renderAchievementsScreen(); break;
+      case 'profile': container.innerHTML = renderProfileScreen(); break;
+      default: container.innerHTML = renderHomeScreen();
+    }
+  }
+
+  function renderTopbar() {
+    const topbar = document.getElementById('topbar');
+    if (currentScreen === 'setup') {
+      topbar.innerHTML = `
+        <div class="topbar-inner">
+          <span class="app-name">\uD83C\uDF38 ${t('appName')}</span>
+          <div class="lang-switch">
+            <button class="${data.language === 'en' ? 'active' : ''}" onclick="setLanguage('en')">EN</button>
+            <button class="${data.language === 'he' ? 'active' : ''}" onclick="setLanguage('he')">HE</button>
+          </div>
+        </div>`;
+      return;
+    }
+    topbar.innerHTML = `
+      <div class="topbar-inner">
+        <div class="topbar-user" onclick="showScreen('profile')">
+          ${renderAvatarHtml(data.avatar, data.profileImage, 36)}
+          <span class="username">${escapeHtml(data.username)}</span>
+        </div>
+        <div class="topbar-stats">
+          <span class="chip">\uD83D\uDD25 ${data.streak}</span>
+          <span class="chip">\u2B50 ${data.points}</span>
+        </div>
+        <div class="lang-switch">
+          <button class="${data.language === 'en' ? 'active' : ''}" onclick="setLanguage('en')">EN</button>
+          <button class="${data.language === 'he' ? 'active' : ''}" onclick="setLanguage('he')">HE</button>
+        </div>
+      </div>`;
+  }
+
+  function renderBottomNav() {
+    const nav = document.getElementById('bottomNav');
+    if (currentScreen === 'setup') {
+      nav.innerHTML = '';
+      nav.style.display = 'none';
+      return;
+    }
+    nav.style.display = 'flex';
+    const items = [
+      { key: 'home', icon: '\uD83C\uDFE0', screen: 'home' },
+      { key: 'workout', icon: '\uD83D\uDCAA', screen: 'workout' },
+      { key: 'meals', icon: '\uD83E\uDD57', screen: 'nutrition' },
+      { key: 'water', icon: '\uD83D\uDCA7', screen: 'water' },
+      { key: 'tasks', icon: '\u2705', screen: 'tasks' },
+      { key: 'awards', icon: '\uD83C\uDFC6', screen: 'achievements' }
+    ];
+    nav.innerHTML = items.map(i => `
+      <button class="nav-btn ${currentScreen === i.screen ? 'active' : ''}" onclick="showScreen('${i.screen}')">
+        <span class="nav-icon">${i.icon}</span>
+        <span class="nav-label">${t(i.key)}</span>
+      </button>`).join('');
+  }
+
+  function renderSetupScreen() {
+    return `
+      <div class="screen-inner setup-screen">
+        <h1>${t('appName')} \uD83C\uDF38</h1>
+        <p class="tagline">${t('setupTagline')}</p>
+
+        <label class="field-label">${t('usernameLabel')}</label>
+        <input id="usernameInput" type="text" placeholder="${t('usernamePlaceholder')}" value="${escapeHtml(setupUsername)}" oninput="setupUsername=this.value" />
+
+        <label class="field-label">${t('chooseAvatar')}</label>
+        <div class="avatar-grid">
+          ${avatarOptions.map(a => `<button class="avatar-option ${setupAvatar === a ? 'selected' : ''}" onclick="selectAvatar('${a}')">${a}</button>`).join('')}
+        </div>
+
+        <label class="field-label">${t('orUploadPhoto')}</label>
+        <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
+        ${setupProfileImage ? `<div class="preview-photo"><img src="${setupProfileImage}" alt="preview"/></div>` : ''}
+
+        <label class="field-label">${t('chooseLanguage')}</label>
+        <div class="lang-switch large">
+          <button class="${data.language === 'en' ? 'active' : ''}" onclick="setLanguage('en')">English</button>
+          <button class="${data.language === 'he' ? 'active' : ''}" onclick="setLanguage('he')">\u05E2\u05D1\u05E8\u05D9\u05EA</button>
+        </div>
+
+        <button class="primary-btn start-btn" onclick="createProfile()">${t('startJourney')}</button>
+      </div>`;
+  }
+
+  function renderHomeScreen() {
+    const c = data.completedToday;
+    const mealsCount = [c.breakfast, c.lunch, c.snack, c.dinner].filter(Boolean).length;
+    return `
+      <div class="screen-inner">
+        <div class="card">
+          <h2>${t('greetingPrefix')} ${escapeHtml(data.username)} \uD83C\uDF38</h2>
+          <p>${t('progressMessage')}</p>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-value">\uD83D\uDD25 ${data.streak}</div><div class="stat-label">${t('streak')}</div></div>
+          <div class="stat-card"><div class="stat-value">\u2B50 ${data.points}</div><div class="stat-label">${t('points')}</div></div>
+          <div class="stat-card"><div class="stat-value">\uD83C\uDFC6 ${unlockedAchievementsCount()}</div><div class="stat-label">${t('achievements')}</div></div>
+        </div>
+        <div class="card">
+          <h3>${t('todayAtGlance')}</h3>
+          <ul class="glance-list">
+            <li>${c.workout ? '\u2705' : '\u2B1C'} ${t('workout')}</li>
+            <li>\uD83E\uDD57 ${mealsCount}/4 ${t('mealsTracked')}</li>
+            <li>\uD83D\uDCA7 ${c.waterCups}/8 ${t('cups')}</li>
+          </ul>
+        </div>
+        <div class="quick-actions">
+          <button class="secondary-btn" onclick="showScreen('workout')">\uD83D\uDCAA ${t('workout')}</button>
+          <button class="secondary-btn" onclick="showScreen('nutrition')">\uD83E\uDD57 ${t('meals')}</button>
+          <button class="secondary-btn" onclick="showScreen('water')">\uD83D\uDCA7 ${t('water')}</button>
+          <button class="secondary-btn" onclick="showScreen('tasks')">\u2705 ${t('tasks')}</button>
+        </div>
+      </div>`;
+  }
+
+  function renderWorkoutScreen() {
+    const plan = workoutPlan[data.language] || workoutPlan.en;
+    const done = data.completedToday.workout;
+    return `
+      <div class="screen-inner">
+        <div class="card">
+          <h2>\uD83D\uDCAA ${t('todaysWorkout')}</h2>
+          <ol class="exercise-list">
+            ${plan.map(ex => `<li><strong>${ex.name}</strong> \u2014 ${ex.detail}</li>`).join('')}
+          </ol>
+          <p class="safety-note">${t('safetyNote')}</p>
+        </div>
+        <div class="card">
+          <h3>${t('timer')}</h3>
+          <div id="timerDisplay" class="timer-display">${formatTime(timerSeconds)}</div>
+          <div class="timer-controls">
+            <button class="secondary-btn" onclick="toggleTimer()">${timerRunning ? t('pause') : t('start')}</button>
+            <button class="secondary-btn" onclick="resetTimer()">${t('reset')}</button>
+          </div>
+        </div>
+        <button class="primary-btn" ${done ? 'disabled' : ''} onclick="completeWorkout()">
+          ${done ? '\u2705 ' + t('workoutDoneLabel') : t('completeWorkout')}
+        </button>
+      </div>`;
+  }
+
+  function renderNutritionScreen() {
+    const meals = ['breakfast', 'lunch', 'snack', 'dinner'];
+    const c = data.completedToday;
+    return `
+      <div class="screen-inner">
+        <div class="card">
+          <h2>\uD83E\uDD57 ${t('nutritionTitle')}</h2>
+          <p>${t('nutritionMessage')}</p>
+        </div>
+        <div class="meal-list">
+          ${meals.map(m => `
+            <div class="meal-card ${c[m] ? 'done' : ''}">
+              <span>${t(m)}</span>
+              <button class="secondary-btn" ${c[m] ? 'disabled' : ''} onclick="completeMeal('${m}')">
+                ${c[m] ? '\u2705 ' + t('doneLabel') : t('markDone')}
+              </button>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  function renderWaterScreen() {
+    const cups = data.completedToday.waterCups;
+    const pct = Math.min(100, Math.round((cups / 8) * 100));
+    return `
+      <div class="screen-inner">
+        <div class="card water-card">
+          <h2>\uD83D\uDCA7 ${t('waterTitle')}</h2>
+          <p class="water-count">${cups} / 8 ${t('cups')}</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <button class="primary-btn" onclick="addWaterCup()">+ ${t('addCup')}</button>
+          ${cups >= 8 ? `<p class="goal-msg">\uD83C\uDF89 ${t('waterGoalMsg')}</p>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function renderTasksScreen() {
+    const c = data.completedToday;
+    const mealsDone = c.breakfast && c.lunch && c.snack && c.dinner;
+    const waterDone = c.waterCups >= 8;
+    const tasks = [
+      { key: 'taskWorkout', done: c.workout, manual: false },
+      { key: 'taskWater', done: waterDone, manual: false },
+      { key: 'taskMeals', done: mealsDone, manual: false },
+      { key: 'taskSleep', done: c.sleep, manual: true, id: 'sleep' },
+      { key: 'taskSelfCare', done: c.selfCare, manual: true, id: 'selfCare' }
+    ];
+    return `
+      <div class="screen-inner">
+        <div class="card">
+          <h2>\u2705 ${t('tasksTitle')}</h2>
+          <ul class="task-list">
+            ${tasks.map(task => `
+              <li class="task-item ${task.done ? 'done' : ''}">
+                <span>${task.done ? '\u2705' : '\u2B1C'} ${t(task.key)}</span>
+                ${task.manual ? `<button class="secondary-btn" ${task.done ? 'disabled' : ''} onclick="completeTask('${task.id}')">${task.done ? t('doneLabel') : t('markDone')}</button>` : ''}
+              </li>`).join('')}
+          </ul>
+        </div>
+        <div class="card">
+          <h3>${t('myMissions')}</h3>
+          <div class="mission-add-row">
+            <input type="text" placeholder="${t('missionPlaceholder')}" value="${escapeHtml(newMissionText)}" oninput="newMissionText=this.value" />
+            <button class="secondary-btn" onclick="addCustomTask()">+ ${t('addMission')}</button>
+          </div>
+          ${data.customTasks.length ? `
+          <ul class="task-list mission-list">
+            ${data.customTasks.map(m => renderMissionItem(m)).join('')}
+          </ul>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function renderMissionItem(m) {
+    if (editingMissionId === m.id) {
+      return `
+        <li class="task-item mission-item editing">
+          <input type="text" value="${escapeHtml(editingMissionText)}" oninput="editingMissionText=this.value" />
+          <div class="mission-actions">
+            <button class="icon-btn" onclick="saveEditMission('${m.id}')" title="${t('saveMission')}">\u2705</button>
+            <button class="icon-btn" onclick="cancelEditMission()" title="${t('cancelEdit')}">\u2716</button>
+          </div>
+        </li>`;
+    }
+    return `
+      <li class="task-item mission-item ${m.completed ? 'done' : ''}">
+        <span>${m.completed ? '\u2705' : '\u2B1C'} ${escapeHtml(m.text)}</span>
+        <div class="mission-actions">
+          ${!m.completed ? `<button class="secondary-btn" onclick="completeCustomTask('${m.id}')">${t('markDone')}</button>` : ''}
+          <button class="icon-btn" onclick="startEditMission('${m.id}')" title="${t('editMission')}">\u270F\uFE0F</button>
+          <button class="icon-btn" onclick="deleteCustomTask('${m.id}')" title="${t('deleteMission')}">\uD83D\uDDD1\uFE0F</button>
+        </div>
+      </li>`;
+  }
+
+  function renderAchievementsScreen() {
+    const list = [
+      { key: 'newStarter', unlocked: data.achievements.newStarter },
+      { key: 'sevenDayStreak', unlocked: data.achievements.sevenDayStreak },
+      { key: 'hundredPoints', unlocked: data.achievements.hundredPoints },
+      { key: 'thirtyDaysConsistency', unlocked: data.achievements.thirtyDaysConsistency }
+    ];
+    return `
+      <div class="screen-inner">
+        <h2>\uD83C\uDFC6 ${t('achievementsTitle')}</h2>
+        <div class="achievements-grid">
+          ${list.map(a => `
+            <div class="achievement-card ${a.unlocked ? 'unlocked' : 'locked'}">
+              <div class="achievement-icon">${a.unlocked ? '\uD83C\uDFC6' : '\uD83D\uDD12'}</div>
+              <div class="achievement-name">${t(a.key + 'Title')}</div>
+              <div class="achievement-desc">${a.unlocked ? t(a.key + 'Unlocked') : t(a.key + 'Locked')}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  function renderProfileScreen() {
+    return `
+      <div class="screen-inner">
+        <div class="card profile-card">
+          ${renderAvatarHtml(data.avatar, data.profileImage, 80)}
+          <h2>${escapeHtml(data.username)}</h2>
+          <p>\uD83D\uDD25 ${data.streak} ${t('streak')} \u00B7 \u2B50 ${data.points} ${t('points')}</p>
+        </div>
+        <div class="card">
+          <label class="field-label">${t('languageLabel')}</label>
+          <div class="lang-switch large">
+            <button class="${data.language === 'en' ? 'active' : ''}" onclick="setLanguage('en')">English</button>
+            <button class="${data.language === 'he' ? 'active' : ''}" onclick="setLanguage('he')">\u05E2\u05D1\u05E8\u05D9\u05EA</button>
+          </div>
+        </div>
+        <button class="danger-btn" onclick="resetProfile()">${t('resetProfile')}</button>
+      </div>`;
+  }
+
+  loadApp();
+</script>
+</body>
+</html>
